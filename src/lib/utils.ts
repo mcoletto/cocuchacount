@@ -29,7 +29,8 @@ export function formatConsumoDate(
 }
 
 export function quantityDisplay(q: number): string {
-  if (q === 0.5) return "½";
-  if (Number.isInteger(q)) return String(q);
-  return String(q);
+  // Máximo 2 decimales: las compartidas pueden dar 0.3333...
+  const rounded = Math.round(q * 100) / 100;
+  if (rounded === 0.5) return "½";
+  return String(rounded);
 }

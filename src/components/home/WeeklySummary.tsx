@@ -1,3 +1,5 @@
+import { quantityDisplay } from "@/lib/utils";
+
 interface WeeklySummaryProps {
   weekTotal: number;
   monthTotal: number;
@@ -11,12 +13,12 @@ export function WeeklySummary({ weekTotal, monthTotal, countryBreakdown }: Weekl
     <div className="grid grid-cols-2 gap-3">
       <div className="bg-card rounded-2xl p-4 shadow-soft border border-border/60">
         <p className="text-xs text-muted-foreground font-medium">Esta semana</p>
-        <p className="text-3xl font-black text-foreground mt-1">{weekTotal}</p>
+        <p className="text-3xl font-black text-foreground mt-1">{quantityDisplay(weekTotal)}</p>
         <p className="text-xs text-muted-foreground">cocas</p>
       </div>
       <div className="bg-card rounded-2xl p-4 shadow-soft border border-border/60">
         <p className="text-xs text-muted-foreground font-medium">Este mes</p>
-        <p className="text-3xl font-black text-foreground mt-1">{monthTotal}</p>
+        <p className="text-3xl font-black text-foreground mt-1">{quantityDisplay(monthTotal)}</p>
         <p className="text-xs text-muted-foreground">cocas</p>
       </div>
       {top3.length > 0 && (
@@ -30,7 +32,7 @@ export function WeeklySummary({ weekTotal, monthTotal, countryBreakdown }: Weekl
                 <div key={country} className="space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="font-medium text-foreground">{country}</span>
-                    <span className="text-muted-foreground font-semibold">{total}</span>
+                    <span className="text-muted-foreground font-semibold">{quantityDisplay(total)}</span>
                   </div>
                   <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                     <div

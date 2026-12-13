@@ -2,6 +2,7 @@
 
 import { ComposableMap, Geographies, Geography, ZoomableGroup, Marker } from "react-simple-maps";
 import { useState } from "react";
+import { quantityDisplay } from "@/lib/utils";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
@@ -57,7 +58,7 @@ export function MapClient({ byCountry }: MapClientProps) {
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-white rounded-2xl p-4 shadow-soft border border-border/60">
             <p className="text-xs text-muted-foreground">Total global</p>
-            <p className="text-3xl font-black text-coca-red">{totalGlobal}</p>
+            <p className="text-3xl font-black text-coca-red">{quantityDisplay(totalGlobal)}</p>
             <p className="text-xs text-muted-foreground">cocas</p>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-soft border border-border/60">
@@ -123,7 +124,7 @@ export function MapClient({ byCountry }: MapClientProps) {
                     dominantBaseline="central"
                     style={{ fontSize: 10, fontWeight: 700, fill: "#E8192C", fontFamily: "system-ui" }}
                   >
-                    {total}
+                    {quantityDisplay(total)}
                   </text>
                 </Marker>
               );
@@ -138,7 +139,7 @@ export function MapClient({ byCountry }: MapClientProps) {
           <span className="text-3xl">{FLAG[tooltip.country] ?? "🌍"}</span>
           <div>
             <p className="font-semibold">{tooltip.country}</p>
-            <p className="text-coca-red font-black text-2xl">{tooltip.total} <span className="text-sm font-normal text-muted-foreground">cocas</span></p>
+            <p className="text-coca-red font-black text-2xl">{quantityDisplay(tooltip.total)} <span className="text-sm font-normal text-muted-foreground">cocas</span></p>
           </div>
         </div>
       )}
@@ -160,7 +161,7 @@ export function MapClient({ byCountry }: MapClientProps) {
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-coca-red font-black text-lg">{total}</span>
+                      <span className="text-coca-red font-black text-lg">{quantityDisplay(total)}</span>
                       <span className="text-xs text-muted-foreground ml-1">
                         ({((total / totalGlobal) * 100).toFixed(0)}%)
                       </span>

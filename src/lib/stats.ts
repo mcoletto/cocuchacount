@@ -16,18 +16,23 @@ function argNow(): Date {
 
 type ConsumoWithShared = Consumo & { sharedWith: SharedEntry[] };
 
+// Lo que tomé YO: la cantidad dividida entre todas las personas (los demás + yo)
+export function myQuantity(c: Pick<Consumo, "quantity"> & { sharedWith: unknown[] }): number {
+  return c.quantity / (c.sharedWith.length + 1);
+}
+
 export function calcTotalMl(
   consumos: ConsumoWithShared[],
   configMap?: Partial<Record<FormatType, number>>
 ): number {
   return consumos.reduce((sum, c) => {
     const ml = getMl(c.format, c.mlOverride, configMap);
-    return sum + ml * c.quantity;
+    return sum + ml * myQuantity(c);
   }, 0);
 }
 
 export function calcTotalQuantity(consumos: ConsumoWithShared[]): number {
-  return consumos.reduce((sum, c) => sum + c.quantity, 0);
+  return consumos.reduce((sum, c) => sum + myQuantity(c), 0);
 }
 
 function exactDateConsumos(consumos: ConsumoWithShared[]) {
@@ -78,7 +83,7 @@ export function promedioMensual(consumos: ConsumoWithShared[]): number {
       key = `${c.year}-${c.month}`;
     }
     if (key) {
-      byMonth.set(key, (byMonth.get(key) ?? 0) + c.quantity);
+      byMonth.set(key, (byMonth.get(key) ?? 0) + myQuantity(c));
     }
   }
   if (byMonth.size === 0) return 0;
@@ -90,7 +95,7 @@ export function promedioDiario(consumos: ConsumoWithShared[]): number {
   const byDay = new Map<string, number>();
   for (const c of exactDateConsumos(consumos)) {
     const key = toArgDate(new Date(c.consumedAt!));
-    byDay.set(key, (byDay.get(key) ?? 0) + c.quantity);
+    byDay.set(key, (byDay.get(key) ?? 0) + myQuantity(c));
   }
   if (byDay.size === 0) return 0;
   const total = Array.from(byDay.values()).reduce((a, b) => a + b, 0);
@@ -116,7 +121,7 @@ export function diaConMasCoca(consumos: ConsumoWithShared[]): { date: string; to
   const byDay = new Map<string, number>();
   for (const c of exactDateConsumos(consumos)) {
     const key = toArgDate(new Date(c.consumedAt!));
-    byDay.set(key, (byDay.get(key) ?? 0) + c.quantity);
+    byDay.set(key, (byDay.get(key) ?? 0) + myQuantity(c));
   }
   if (byDay.size === 0) return null;
   let max = 0;
@@ -130,7 +135,7 @@ export function diaConMasCoca(consumos: ConsumoWithShared[]): { date: string; to
 export function rankingFormatos(consumos: ConsumoWithShared[]): Array<{ format: FormatType; total: number }> {
   const map = new Map<FormatType, number>();
   for (const c of consumos) {
-    map.set(c.format, (map.get(c.format) ?? 0) + c.quantity);
+    map.set(c.format, (map.get(c.format) ?? 0) + myQuantity(c));
   }
   return Array.from(map.entries())
     .map(([format, total]) => ({ format, total }))
@@ -141,7 +146,7 @@ export function rankingPersonas(consumos: ConsumoWithShared[]): Array<{ name: st
   const map = new Map<string, number>();
   for (const c of consumos) {
     for (const s of c.sharedWith) {
-      map.set(s.name, (map.get(s.name) ?? 0) + c.quantity);
+      map.set(s.name, (map.get(s.name) ?? 0) + myQuantity(c));
     }
   }
   return Array.from(map.entries())
@@ -152,7 +157,7 @@ export function rankingPersonas(consumos: ConsumoWithShared[]): Array<{ name: st
 export function consumosPorPais(consumos: ConsumoWithShared[]): Array<{ country: string; total: number }> {
   const map = new Map<string, number>();
   for (const c of consumos) {
-    map.set(c.country, (map.get(c.country) ?? 0) + c.quantity);
+    map.set(c.country, (map.get(c.country) ?? 0) + myQuantity(c));
   }
   return Array.from(map.entries())
     .map(([country, total]) => ({ country, total }))
@@ -179,9 +184,9 @@ export function consumosPorMes(consumos: ConsumoWithShared[]): Array<{ label: st
     if (key && label) {
       const existing = map.get(key);
       if (existing) {
-        existing.total += c.quantity;
+        existing.total += myQuantity(c);
       } else {
-        map.set(key, { label, total: c.quantity });
+        map.set(key, { label, total: myQuantity(c) });
       }
     }
   }
@@ -206,7 +211,7 @@ export function tendenciaMensual(consumos: ConsumoWithShared[]): { proyectado: n
       const [y2, m2] = toArgDate(new Date(c.consumedAt)).split("-").map(Number);
       key = `${y2}-${m2}`;
     }
-    if (key) byMonth.set(key, (byMonth.get(key) ?? 0) + c.quantity);
+    if (key) byMonth.set(key, (byMonth.get(key) ?? 0) + myQuantity(c));
   }
 
   const currentKey = `${currentYear}-${currentMonth}`;
@@ -224,7 +229,7 @@ export function consumosPorTipo(consumos: ConsumoWithShared[]) {
   const map = new Map<string, number>();
   for (const c of consumos) {
     const key = c.drinkType === "OTRA" ? (c.drinkTypeOther ?? "Otra") : c.drinkType;
-    map.set(key, (map.get(key) ?? 0) + c.quantity);
+    map.set(key, (map.get(key) ?? 0) + myQuantity(c));
   }
   return Array.from(map.entries()).map(([type, total]) => ({ type, total }));
 }

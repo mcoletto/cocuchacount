@@ -5,6 +5,7 @@ import {
   PieChart, Pie, Cell, LineChart, Line, CartesianGrid,
 } from "recharts";
 import { FORMAT_LABELS, DRINK_LABELS } from "@/lib/ml-defaults";
+import { quantityDisplay } from "@/lib/utils";
 import type { FormatType } from "@prisma/client";
 import { Flame } from "lucide-react";
 
@@ -58,10 +59,10 @@ export function StatsClient({ stats }: { stats: Stats }) {
       <div className="space-y-2">
         <SectionTitle>Totales</SectionTitle>
         <div className="grid grid-cols-2 gap-3">
-          <StatCard label="Hoy" value={totalHoy} sub="cocas" />
-          <StatCard label="Esta semana" value={totalSemana} sub="cocas" />
-          <StatCard label="Este mes" value={totalMes} sub="cocas" />
-          <StatCard label="Histórico" value={totalHistorico} sub="cocas totales" />
+          <StatCard label="Hoy" value={quantityDisplay(totalHoy)} sub="cocas" />
+          <StatCard label="Esta semana" value={quantityDisplay(totalSemana)} sub="cocas" />
+          <StatCard label="Este mes" value={quantityDisplay(totalMes)} sub="cocas" />
+          <StatCard label="Histórico" value={quantityDisplay(totalHistorico)} sub="cocas totales" />
         </div>
       </div>
 
@@ -96,7 +97,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                 weekday: "long", day: "numeric", month: "long",
               })}
             </p>
-            <p className="text-coca-red font-black text-3xl">{diaConMasCoca.total}
+            <p className="text-coca-red font-black text-3xl">{quantityDisplay(diaConMasCoca.total)}
               <span className="text-sm font-normal text-muted-foreground ml-1">cocas</span>
             </p>
           </div>
@@ -114,7 +115,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                   tickFormatter={(v) => { const [m, y] = v.split(" "); return y ? `${m} '${y.slice(2)}` : m; }} />
                 <YAxis tick={{ fontSize: 10, fill: "#888" }} />
                 <Tooltip
-                  formatter={(v) => [`${v} cocas`, ""]}
+                  formatter={(v) => [`${quantityDisplay(Number(v))} cocas`, ""]}
                   contentStyle={{ borderRadius: 12, fontSize: 12, border: "1px solid #eee" }}
                 />
                 <Bar dataKey="total" fill="#E8192C" radius={[6, 6, 0, 0]} />
@@ -138,7 +139,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                 >
                   {porTipo.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                 </Pie>
-                <Tooltip formatter={(v, name) => [`${v}`, drinkTypeLabel(name as string)]} />
+                <Tooltip formatter={(v, name) => [quantityDisplay(Number(v)), drinkTypeLabel(name as string)]} />
               </PieChart>
             </ResponsiveContainer>
             <div className="flex flex-wrap gap-2 justify-center mt-2">
@@ -146,7 +147,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                 <div key={type} className="flex items-center gap-1.5 text-xs">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
                   <span className="text-muted-foreground">{drinkTypeLabel(type)}</span>
-                  <span className="font-bold">{total}</span>
+                  <span className="font-bold">{quantityDisplay(total)}</span>
                 </div>
               ))}
             </div>
@@ -168,7 +169,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                       {i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : `${i + 1}. `}
                       {FORMAT_LABELS[format]}
                     </span>
-                    <span className="text-muted-foreground font-semibold">{total}</span>
+                    <span className="text-muted-foreground font-semibold">{quantityDisplay(total)}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-coca-red rounded-full" style={{ width: `${(total / max) * 100}%` }} />
@@ -191,7 +192,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                 <div key={country} className="space-y-1">
                   <div className="flex justify-between text-sm">
                     <span className="font-medium">{country}</span>
-                    <span className="text-muted-foreground font-semibold">{total}</span>
+                    <span className="text-muted-foreground font-semibold">{quantityDisplay(total)}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-coca-red rounded-full" style={{ width: `${(total / max) * 100}%` }} />
@@ -213,7 +214,7 @@ export function StatsClient({ stats }: { stats: Stats }) {
                 <span className="text-sm font-medium capitalize">
                   {i === 0 ? "🥇 " : i === 1 ? "🥈 " : ""}{name}
                 </span>
-                <span className="text-sm font-bold text-coca-red">{total}</span>
+                <span className="text-sm font-bold text-coca-red">{quantityDisplay(total)}</span>
               </div>
             ))}
           </div>
