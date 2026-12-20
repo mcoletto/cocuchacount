@@ -1,5 +1,5 @@
 import { Consumo, FormatType, SharedEntry } from "@prisma/client";
-import { getMl } from "./ml-defaults";
+import { getMl, COUNTRIES } from "./ml-defaults";
 import { startOfWeek, endOfWeek, isWithinInterval } from "date-fns";
 
 // Argentina is UTC-3 with no DST — convert any date to its local Argentina date string
@@ -155,12 +155,18 @@ export function rankingPersonas(consumos: ConsumoWithShared[]): Array<{ name: st
 }
 
 export function consumosPorPais(consumos: ConsumoWithShared[]): Array<{ country: string; total: number }> {
-  const map = new Map<string, number>();
+  // Agrupa sin importar tildes, mayúsculas ni espacios ("republica dominicana" = "República Dominicana")
+  const groups = new Map<string, { total: number; variants: Map<string, number> }>();
   for (const c of consumos) {
-    map.set(c.country, (map.get(c.country) ?? 0) + myQuantity(c));
+    const name = c.country.trim().replace(/\s+/g, " ");
+    const key = countryKey(name);
+    const g = groups.get(key) ?? { total: 0, variants: new Map<string, number>() };
+    g.total += myQuantity(c);
+    g.variants.set(name, (g.variants.get(name) ?? 0) + 1);
+    groups.set(key, g);
   }
-  return Array.from(map.entries())
-    .map(([country, total]) => ({ country, total }))
+  return Array.from(groups.entries())
+    .map(([key, { total, variants }]) => ({ country: countryDisplayName(key, variants), total }))
     .sort((a, b) => b.total - a.total);
 }
 
@@ -232,4 +238,20 @@ export function consumosPorTipo(consumos: ConsumoWithShared[]) {
     map.set(key, (map.get(key) ?? 0) + myQuantity(c));
   }
   return Array.from(map.entries()).map(([type, total]) => ({ type, total }));
+}
+
+function countryKey(name: string): string {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+// Nombre a mostrar: el de la lista de países si coincide; si no, la variante con más tildes,
+// después la que tenga más palabras con mayúscula inicial, y después la más usada
+function countryDisplayName(key: string, variants: Map<string, number>): string {
+  const known = COUNTRIES.find((c) => countryKey(c) === key);
+  if (known) return known;
+  const accents = (s: string) => (s.normalize("NFD").match(/[\u0300-\u036f]/g) ?? []).length;
+  const capitalized = (s: string) => s.split(" ").filter((w) => /^\p{Lu}\p{Ll}/u.test(w)).length;
+  return [...variants.entries()].sort(
+    ([a, na], [b, nb]) => accents(b) - accents(a) || capitalized(b) - capitalized(a) || nb - na
+  )[0][0];
 }
